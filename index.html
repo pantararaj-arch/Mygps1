@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPS Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f0f2f5; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        .card { width: 90%; max-width: 400px; padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); background: #fff; text-align: center; }
+        .btn-refresh { margin-top: 10px; font-size: 0.8rem; color: blue; cursor: pointer; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h4 class="fw-bold">GPS Tracker</h4>
+    <div id="status" class="mb-3 fw-bold text-danger">Location Blocked!</div>
+    <div class="p-3 bg-light rounded mb-3">
+        Lat: <span id="lat">--</span> | Long: <span id="long">--</span>
+    </div>
+    
+    <div onclick="getLocation()" class="btn-refresh mb-3">Retry GPS Permission</div>
+
+    <input type="tel" id="phone" class="form-control mb-3" placeholder="WhatsApp No (10 Digit)">
+    <button onclick="send()" class="btn btn-success w-100 fw-bold">WhatsApp-e Pathan</button>
+</div>
+
+<script>
+    let lt, ln;
+
+    function getLocation() {
+        const status = document.getElementById('status');
+        status.innerText = "🛰️ Permission chaoya hoche...";
+        status.className = "mb-3 fw-bold text-warning";
+
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                lt = pos.coords.latitude;
+                ln = pos.coords.longitude;
+                document.getElementById('lat').innerText = lt.toFixed(6);
+                document.getElementById('long').innerText = ln.toFixed(6);
+                status.innerText = "✅ Location Ready!";
+                status.className = "mb-3 fw-bold text-success";
+            },
+            (err) => {
+                console.log(err);
+                status.innerText = "❌ Error: Permission block hoyeche!";
+                status.className = "mb-3 fw-bold text-danger";
+                alert("Browser settings-e gie 'Location' allow krun ebong page refresh krun.");
+            },
+            { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+        );
+    }
+
+    function send() {
+        const num = document.getElementById('phone').value;
+        if(num.length !== 10) return alert("Sothik number din");
+        if(!lt) return alert("Age location allow krun");
+        const msg = `Amar Location: http://google.com/maps?q=${lt},${ln}`;
+        window.open(`https://wa.me/91${num}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    // Auto try on load
+    window.onload = getLocation;
+</script>
+</body>
+</html>
